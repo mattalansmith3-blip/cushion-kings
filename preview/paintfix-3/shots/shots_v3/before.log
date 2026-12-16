@@ -1,0 +1,26 @@
+s23fe none 88 shown: none {'view': 0, 'deg': 270}
+s23fe none 88 shown: none {'view': 0, 'deg': 270}
+s23fe none 10 shown: none {'view': 0, 'deg': 270}
+s23fe none 66 shown: none {'view': 0, 'deg': 270}
+s23fe none 00 shown: none {'view': 0, 'deg': 270}
+s23fe none 48 shown: none {'view': 0, 'deg': 270}
+s23fe canyonfade 7 shown: canyonfade {'view': 0, 'deg': 270}
+s23fe stripes 7 shown: stripes {'view': 0, 'deg': 270}
+s23fe flames 7 shown: flames {'view': 0, 'deg': 270}
+s23fe afterglow 7 shown: afterglow {'view': 0, 'deg': 270}
+s23fe arrowhead 7 shown: arrowhead {'view': 0, 'deg': 270}
+s23fe wave 7 shown: wave {'view': 0, 'deg': 270}
+s23fe errors []
+iphone none 88 shown: none {'view': 0, 'deg': 270}
+iphone none 88 shown: none {'view': 0, 'deg': 270}
+iphone none 10 shown: none {'view': 0, 'deg': 270}
+iphone none 66 shown: none {'view': 0, 'deg': 270}
+iphone none 00 shown: none {'view': 0, 'deg': 270}
+iphone none 48 shown: none {'view': 0, 'deg': 270}
+iphone canyonfade 7 shown: canyonfade {'view': 0, 'deg': 270}
+iphone stripes 7 shown: stripes {'view': 0, 'deg': 270}
+iphone flames 7 shown: flames {'view': 0, 'deg': 270}
+iphone afterglow 7 shown: afterglow {'view': 0, 'deg': 270}
+iphone arrowhead 7 shown: arrowhead {'view': 0, 'deg': 270}
+iphone wave 7 shown: wave {'view': 0, 'deg': 270}
+iphone errors []
