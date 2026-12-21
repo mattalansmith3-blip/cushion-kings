@@ -45,6 +45,25 @@
   })();
   </script>
   <script>
+  /* sprintcars-3q-cam preview-only unlock (Dec 21 2026): this test preview is fully unlocked so Matthew can test the 3/4-mile
+     Prairie camera directly: Full Game, Track Pack, Everything Bundle, Schemes, Decals and Cushion Kings (Supporter) Pack are granted
+     in this preview folder's own purchase namespace, and the tutorial is marked seen. Web preview only; native apps and the
+     production game trees are untouched. */
+  (function () {
+    try {
+      var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return;
+      var L = window.localStorage, now = Date.now(), own = {};
+      ['ck2_full_game', 'ck2_track_pack', 'ck2_everything_bundle', 'ck2_schemes_bundle', 'ck2_decal_pack', 'ck2_supporter_pack'].forEach(function (id) { own[id] = { at: now, src: 'preview-unlock' }; });
+      L.setItem('ck_freedemo_web_reset', 'freedemo-2');
+      L.setItem('ck2_ent', JSON.stringify({ v: 1, own: own }));
+      L.setItem('ck2_stub_ledger', JSON.stringify(['ck2_schemes_bundle', 'ck2_decal_pack', 'ck2_supporter_pack']));
+      L.setItem('ck_freedemo_web_cos_reset', 'freedemo-2');
+      L.setItem('ck_tut_v1', '1');
+      window.__ckPreviewUnlocked = true;
+    } catch (e) {}
+  })();
+  </script>
+  <script>
   /* ck-freedemo: before any game code runs, note whether this install already holds Cushion Kings save data and whether the
      paid-app buyer check has run before (src/store/fullgame.js). An update from the paid app has data; a fresh free install has none. */
   (function () {
