@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+  (function () {
+    try {
+      var proto = Document.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'documentElement');
+      if (desc && desc.get && !proto.__ckSafeRoot) {
+        proto.__ckSafeRoot = 1;
+        Object.defineProperty(proto, 'documentElement', { configurable: true, get: function () {
+          var el = desc.get.call(this);
+          if (el) {
+            var pending = this.__ckSafeVars;
+            if (pending) { this.__ckSafeVars = null; for (var k in pending) el.style.setProperty(k, pending[k]); }
+            return el;
+          }
+          if (!this.__ckFakeRoot) {
+            var fake = this.createElement('html'), self = this, set = fake.style.setProperty.bind(fake.style);
+            fake.style.setProperty = function (name, value) { (self.__ckSafeVars || (self.__ckSafeVars = {}))[name] = value; return set(name, value); };
+            this.__ckFakeRoot = fake;
+          }
+          return this.__ckFakeRoot;
+        } });
+      }
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  /* ck-freedemo-4 (Matthew pt3084u): the web preview shares localStorage on github.io with every earlier preview, so saved test purchases
+     and old grants (ck2_ent, the stub "store account" ledger, paid-buyer / founder records) showed packs as OWNED. On the web preview only,
+     those purchase keys are namespaced per preview folder (e.g. ck2_ent@freedemo-4), so each preview starts from a clean purchase state
+     like a new player. Purchases made inside this preview (TEST chip, stub buy) stay within it. Native apps are untouched. */
+  (function () {
+    try {
+      var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return;
+      var m = /\/preview\/([^\/]+)\//.exec(location.pathname || ''); var ns = '@' + (m ? m[1] : 'web');
+      var KEYS = { ck2_ent: 1, ck2_stub_ledger: 1, ck2_paid_buyer: 1, ck2_paid_checked: 1, ck2_paid_thanks_seen: 1, ck2_founder: 1, ck2_founder_checked: 1, ck2_founder_msg_seen: 1, ck_tut_v1: 1, ck_races_finished: 1 }; /* ck-freedemo-6: tutorial keys per preview too */
+      var P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
+      var map = function (st, k) { k = String(k); return st === window.localStorage && KEYS[k] ? k + ns : k; };
+      P.getItem = function (k) { return g.call(this, map(this, k)); };
+      P.setItem = function (k, v) { return s.call(this, map(this, k), v); };
+      P.removeItem = function (k) { return r.call(this, map(this, k)); };
+      window.__ckWebNs = ns;
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  /* ck-freedemo: before any game code runs, note whether this install already holds Cushion Kings save data and whether the
+     paid-app buyer check has run before (src/store/fullgame.js). An update from the paid app has data; a fresh free install has none. */
+  (function () {
+    try {
+      var L = window.localStorage, had = false;
+      for (var i = 0; i < L.length; i++) { var k = L.key(i); if (/^(ck_|ck2_|sprint_)/.test(k)) { had = true; break; } }
+      window.__ckPaidSnap = { had: had, checked: !!L.getItem('ck2_paid_checked') };
+    } catch (e) { window.__ckPaidSnap = { had: false, checked: true }; }
+  })();
+  </script>
+  <script>
+  /* M1z ck1update: before any game code runs (and so before Cushion Kings writes anything), note whether this install already
+     holds a save from the original game, and on a native install keep one untouched copy of it (ck1_backup) for recovery. */
+  (function () {
+    try {
+      var L = window.localStorage; if (!L || L.getItem('ck2_founder_checked')) return;
+      var CK1 = ['ck_career', 'ck_fh', 'ck_howto', 'ck_thanks_seen', 'ck_practice', 'ck_daily', 'sprint_big_rec', 'ck_rec_quarter', 'ck_rec_half', 'ck_rec_mile'];
+      var had = false, keys = [];
+      for (var i = 0; i < L.length; i++) { var k = L.key(i); if (/^(ck_|sprint_)/.test(k)) keys.push(k); if (CK1.indexOf(k) >= 0) had = true; }
+      window.__ck1Snap = { had: had, n: keys.length };
+      if (!L.getItem('ck2_was_update')) L.setItem('ck2_was_update', had ? '1' : '0');
+      var C = window.Capacitor, nat = !!(C && C.isNativePlatform && C.isNativePlatform()) || /[?&]ck1update_test\b/.test(location.search);
+      if (!had || !nat || L.getItem('ck1_backup')) return;
+      var big = { ck_practice: 1, ck_prghost: 1, ck_ghost: 1 }, mk = function (skipBig) { var o = {}; for (var j = 0; j < keys.length; j++) if (!(skipBig && big[keys[j]])) o[keys[j]] = L.getItem(keys[j]); return JSON.stringify({ v: 1, at: Date.now(), keys: o }); };
+      try { L.setItem('ck1_backup', mk(false)); } catch (e) { try { L.setItem('ck1_backup', mk(true)); } catch (e2) {} }
+    } catch (e) {}
+  })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#111111">
+  <title>Cushion Kings: Sprint Car Showdown</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest"> <!-- QA pass fixes, Dec 6 2026 --> <!-- Home screen polish, Dec 13 2026 -->
+  <script type="module" crossorigin src="./assets/index-DQGPLdcz.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C1f1JNE7.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="exitBtn" class="chip" data-action="exitChip" aria-label="Exit"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2.5H3.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1H7" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M8 9h7.5M12.3 5.5 15.8 9l-3.5 3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="pauseBtn" class="chip" data-action="pause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1.2" fill="#fff"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.2" fill="#fff"/></svg></button>
+      <div class="hud-val pos"><span id="pos">P4</span><small id="posOf">/ 4</small></div><div class="hud-val prtimer" id="prTimerBox"><span id="prTimer">0.0s</span></div>
+    </div>
+    <div class="hud-mid"><div id="curLap">00.000</div><div id="lapTag"></div></div>
+    <div class="hud-right">
+      <div class="hud-val lapbox"><div id="lap">1 / 10</div><div id="bestLap">BEST --.---</div></div>
+      <button id="soundBtn" class="chip" data-action="sound" aria-label="Sound"></button>
+    </div>
+  </div>
+  <div id="session" class="hidden"></div><div id="gapTrack" class="hidden"></div><div id="leadBar" class="hidden"></div><div id="lastTag" class="hidden">LAST 3</div>
+  <div id="lights" class="hidden"><i></i><i></i><i></i><i></i></div>
+  <div id="dash" class="hidden"><div class="mphw"><div id="mph">0</div><small class="mphl">MPH</small></div><div id="rpmBox"><div id="rpmBar"></div></div></div>
+  <div id="msg"></div><div id="spot"></div>
+  <div id="pop"></div>
+  <div id="debug" class="hidden"></div>
+
+  <div id="touch" class="hidden">
+    <div class="pad wheel joy" id="wheel" data-key="steer" aria-label="steering joystick"><div class="joyghost"></div><div class="joytrack"></div><div class="joyknob" id="wheelG"></div></div>
+    <div class="steerwheel" id="steerWheel" aria-label="steering wheel"><svg id="swRim" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="52" class="swbase"/><circle r="46" class="swring"/><path class="swspoke" d="M0 0V-46M0 0L-40 23M0 0L40 23"/><circle r="11" class="swhub"/><rect x="-5" y="-56" width="10" height="20" rx="3" class="swtop"/></svg></div>
+    <div class="pad gas" id="padG" data-key="up">GAS</div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="dcLogo" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol></svg>
+  <div id="menu" class="screen">
+    <a id="discordBtn" class="discordcorner" href="https://discord.gg/gJYPkKqg2b" target="_blank" rel="noopener noreferrer" data-discord="menu" aria-label="Join our Discord"><svg class="dclogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#dcLogo"/></svg><span>JOIN OUR DISCORD</span></a>
+    <div class="records" id="records"></div>
+    <div class="money-pill" id="menuMoney">$0</div>
+    <button class="rankcorner hidden" id="rankCorner" data-action="rankings" aria-label="World rankings" title="World rankings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="8" width="6" height="12" rx="1" fill="#FFCC00"/><rect x="2.5" y="12" width="6" height="8" rx="1" fill="#cbd5e1"/><rect x="15.5" y="14" width="6" height="6" rx="1" fill="#d08a4a"/><path d="M12 2.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#FFCC00"/></svg></button>
+    <button class="setcorner" data-action="settings" aria-label="Settings" title="Settings">&#9881;</button>
+    <button class="setcorner howcorner" id="howToCorner" data-action="howToShow" aria-label="How to Play" title="How to Play">?</button>
+    <button class="exitcorner hidden" id="exitAppBtn" data-action="exitApp" aria-label="Exit Cushion Kings" title="Exit">EXIT</button>
+    <div id="appExitAsk" class="hidden" role="dialog" aria-modal="true" aria-labelledby="appExitQ"><div class="aeCard"><div id="appExitQ" class="aeQ">Exit game?</div><div class="aeBtns"><button type="button" data-action="exitAppNo">Keep Playing</button><button type="button" data-action="exitAppYes" class="danger">Exit Game</button></div></div></div>
+    <div id="dockBar" aria-hidden="true"></div>
+    <h1>CUSHION KINGS</h1>
+    <h3 id="menuSub">Sprint Car Showdown</h3>
+    <div id="modeToggle" class="wl-mode-toggle" role="tablist" aria-label="Car class mode"><button type="button" role="tab" class="wl-mtbtn on" data-action="modeToggle" data-mode="winged" aria-selected="true">WINGED</button><button type="button" role="tab" class="wl-mtbtn" data-action="modeToggle" data-mode="wingless" aria-selected="false">WINGLESS</button></div>
+    <div class="btn-row" id="trackBtns"></div>
+    <div class="settings"><button class="chip toggle garagechip" id="garageBtn" data-action="shop">GARAGE</button> <button class="chip toggle storechip" data-action="store" id="storeBtn">STORE</button> <button class="chip toggle grindchip" data-action="grind" id="grindBtn" aria-label="The Grind: Career cash goals">THE GRIND</button> <button class="chip toggle practicechip" data-action="practice" id="practiceBtn">PRACTICE</button><!-- CK2 M1f: STORE removed --><button class="hidden" id="dailyBtn" data-action="daily" aria-hidden="true" tabindex="-1"></button> <button class="chip toggle" data-action="mode" id="modeBtn">MODE: CAREER</button> <button class="chip toggle on" data-action="cam" id="camBtn">CAMERA: ZOOM (follows you) &#8644; FULL</button></div>
+    <div class="vols"><label>MASTER <input type="range" id="masterVol" min="0" max="100" step="5"></label> <label>MUSIC <input type="range" id="musicVol" min="0" max="100" step="5"></label> <label>ENGINE <input type="range" id="engineVol" min="0" max="100" step="5"></label> <label>SFX <input type="range" id="sfxVol" min="0" max="100" step="5"></label></div>
+    <div id="diffWrap" class="diffwrap"><div id="diffTag" class="difftag hidden"></div><div id="diffSeg" class="diffseg" role="radiogroup" aria-label="Difficulty: Normal, for the next race"><button type="button" role="radio" data-action="diffSet" data-d="easy" aria-checked="false">EASY</button><button type="button" role="radio" data-action="diffSet" data-d="normal" class="on" aria-checked="true">NORMAL</button><button type="button" role="radio" data-action="diffSet" data-d="hard" aria-checked="false">HARD</button></div></div>
+    <div class="hint keyhint">Arrows / WASD to drive &middot; P to pause</div><div class="hint touchhint">Left thumb: slide the stick left / right &middot; Right thumb: hold GAS &middot; lift + steer to slide</div>
+  </div>
+
+  <div id="results" class="screen hidden">
+    
+    <div class="resPanel">
+      <h1 id="resTitle">FINISHED P1</h1>
+      <div id="resTime">BEST LAP: --.---</div>
+      <div id="resStats"></div>
+      <div id="resTable"></div>
+    </div>
+    <!-- iOS fix: the fixed action bar lives OUTSIDE .resPanel (a clipped/scrolling box). iOS WebKit paints a position:fixed child of a scroller only inside the scroller's box, so on long results (A-Main) the buttons were invisible but still tappable. -->
+    <div class="btn-row abar" id="resBtns"><button data-action="exit">◀ BACK</button></div>
+  </div>
+
+  <div id="shop" class="screen hidden">
+    <div class="shop-chrome"><div class="shop-top"><button class="chip" data-action="shopBack">◀ BACK</button><h2>GARAGE</h2><div class="money-pill" id="shopMoney">$0</div></div>
+    <div class="shop-tabs" id="shopTabs"><button class="chip toggle" data-action="shopTab" data-tab="perf"><i class="tic">🔧</i>UPGRADES</button><button class="chip toggle" data-action="shopTab" data-tab="eng"><i class="tic">⚙️</i>ENGINE HEALTH</button><button class="chip toggle" data-action="shopTab" data-tab="look"><i class="tic">🎨</i>PAINT</button><button class="chip toggle" data-action="shopTab" data-tab="num"><i class="tic">#️⃣</i>NUMBER</button></div></div>
+    <div id="shopGrid"></div>
+    <div id="shopSum"></div>
+    <div id="shopMsg"></div>
+    <div class="btn-row abar" id="shopBar"><button data-action="shopBack" id="shopBackBtn">◀ BACK</button></div>
+  </div>
+
+  <div id="prerace" class="screen hidden"><div id="preraceBody"></div></div>
+  <div id="career" class="screen hidden"><div id="careerBody"></div></div>
+
+  <div id="pause" class="screen hidden">
+    <h1>PAUSED</h1>
+    <div class="vols pvols"><label>MASTER <input type="range" id="pMasterVol" min="0" max="100" step="5"></label> <label>MUSIC <input type="range" id="pMusicVol" min="0" max="100" step="5"></label> <label>ENGINE <input type="range" id="pEngineVol" min="0" max="100" step="5"></label> <label>SFX <input type="range" id="pSfxVol" min="0" max="100" step="5"></label></div>
+    <div class="btn-row" id="pauseRow"><button data-action="resume">Resume</button><button data-action="exitAsk" id="pauseExitBtn">Leave Race</button></div>
+    <button id="fpsReportBtn" data-action="fpsReport" class="hidden" type="button">FRAME REPORT</button>
+    <div id="fpsReport" class="hidden"><p class="fpsnote">This report stays here while you are paused.</p><button id="fpsCopyBtn" data-action="fpsCopy" type="button">COPY REPORT</button><p id="fpsCopyNote"></p><textarea id="fpsReportText" readonly></textarea></div>
+    <div class="btn-row hidden" id="exitConfirm"><div class="exitq">Are you sure? Progress won't save if you leave the race now.</div><button data-action="exitNo">Keep Racing</button><button data-action="exitYes" class="danger">Leave Race</button></div>
+  </div>
+
+  <div id="rotate" class="screen"><div class="phone"></div><h3>Rotate your phone to landscape</h3></div>
+
+  <script>
+  /* ck-freedemo-6 (Matthew 8:09 AM): note whether a difficulty was already saved before state.js writes its default, so a fresh free-demo player can start on Easy. */
+  try { window.__ckDiffHad = localStorage.getItem('ck_diff') != null || localStorage.getItem('ck_hard') != null; } catch (e) { window.__ckDiffHad = true; }
+  </script>
+</body>
+</html>
