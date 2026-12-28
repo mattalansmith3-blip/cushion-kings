@@ -1,1 +1,8 @@
-{"active":false,"id":"","level":"info","title":"","body":"","updatedAt":""}
+{
+  "active": true,
+  "id": "ios-non-wing-iap-pending-2026-12-28",
+  "level": "info",
+  "title": "iOS: Non-Wing Purchase Coming Soon",
+  "body": "The iOS in-app purchase for the Non-Wing Expansion is still finishing Apple review and isn't ready just yet.\n\nIn the meantime, you can race both free Non-Wing tracks (Pressure Cooker and Long Chute) to get used to the controls. We'll clear this notice as soon as Apple approves it—stay on the gas!",
+  "updatedAt": "2026-12-28T21:45:00Z"
+}
