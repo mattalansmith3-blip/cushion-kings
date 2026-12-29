@@ -91,19 +91,44 @@ def main():
         with open(full, 'w', encoding='utf-8') as f:
             f.write(body)
         paths.append(rel)
+    # Never build on a stale or diverged checkout: fetch, and if this branch is behind its upstream, fast-forward when clean.
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
+    f = git('fetch', '-q', 'origin', branch, check=False)
+    if f.returncode:
+        sys.stderr.write(f.stderr)
+        print('Could not fetch origin; nothing committed. Check the network and try again.')
+        return 1
+    behind = git('rev-list', '--count', 'HEAD..origin/' + branch).stdout.strip()
+    if behind != '0':
+        ahead = git('rev-list', '--count', 'origin/' + branch + '..HEAD').stdout.strip()
+        if ahead != '0':
+            print('%s is %s commits ahead and %s behind origin/%s; not committing. Sync the repo first.' % (REPO, ahead, behind, branch))
+            return 1
+        ff = git('merge', '--ff-only', '-q', 'origin/' + branch, check=False)
+        if ff.returncode:
+            sys.stderr.write(ff.stdout + ff.stderr)
+            print('Could not fast-forward %s to origin/%s (local changes in the way?); not committing.' % (REPO, branch))
+            return 1
+        for game in GAMES[a.game]:  # the fast-forward may have replaced the files just written
+            full = os.path.join(REPO, 'dev-message', game + '.json')
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, 'w', encoding='utf-8') as fh:
+                fh.write(body)
     git('add', '--', *paths)
     if git('diff', '--cached', '--quiet', '--', *paths, check=False).returncode == 0:
         print('No change to commit.')
     else:
         verb = 'clear' if a.clear else 'post'
         msg = "Dev's Message: %s %s" % (verb, ' + '.join(GAMES[a.game]))
-        r = git('commit', '-m', msg, '--', *paths, check=False)
+        ident = []
+        if git('config', 'user.email', check=False).returncode or git('config', 'user.name', check=False).returncode:
+            ident = ['-c', 'user.name=' + (git('log', '-1', '--format=%an').stdout.strip() or 'Cushion Kings'), '-c', 'user.email=' + (git('log', '-1', '--format=%ae').stdout.strip() or 'devmsg@localhost')]
+        r = git(*ident, 'commit', '-m', msg, '--', *paths, check=False)
         if r.returncode:
             sys.stderr.write(r.stdout + r.stderr)
             return 1
         print('Committed:', git('rev-parse', '--short', 'HEAD').stdout.strip(), msg)
     if not a.no_push:
-        branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
         r = git('push', 'origin', 'HEAD:' + branch, check=False)
         if r.returncode:
             sys.stderr.write(r.stdout + r.stderr)
